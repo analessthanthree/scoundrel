@@ -1,23 +1,3 @@
-# First we make some ascii art of a card:
-
-let big_card = '
-+-------+
-|V      |
-|       |
-|   S   |
-|       |
-|      V|
-+-------+
-'
-
-let card = '
-+-----+
-|V    |
-|  S  |
-|    V|
-+-----+
-'
-
 #################################################
 # Begin make deck
 #################################################
@@ -168,10 +148,14 @@ while true {
       $health = $health - $card.value
     } else if $card.value >= $weapon.card.value {
       $health = $health - ($card.value - $weapon.card.value)
+      $weapon = $weapon
+      | upsert defeated ([$weapon.defeated $card.card] | str join " ")
+      | upsert power $card.value
+    } else {
+      $weapon = $weapon
+      | upsert defeated ([$weapon.defeated $card.card] | str join " ")
+      | upsert power $card.value
     }
-    $weapon = $weapon
-    | upsert defeated ([$weapon.defeated $card.card] | str join " ")
-    | upsert power $card.value
     $message = $"Defeated monster ($card.card)! Took ($hp_before - $health) damage!"
   }
 
